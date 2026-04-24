@@ -1,36 +1,47 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Open Brewery DB — Testing GUI
 
-## Getting Started
+> A free dataset and API with public information on breweries, cideries, brewpubs, and bottleshops.
 
-First, run the development server:
+## Quick Start
 
 ```bash
-npm run dev
-# or
+# 1. Install dependencies
+yarn install
+
+# 2. Configure environment
+cp .env.example .env.local
+# Edit .env.local and set SERVICE_BASE_URL
+
+# 3. Run development server
 yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|---|---|---|
+| `SERVICE_BASE_URL` | Yes | Base URL of the target service, e.g. `https://api.openbrewerydb.org` |
 
-## Learn More
+## API Endpoints
 
-To learn more about Next.js, take a look at the following resources:
+| Method | Path | Summary |
+|---|---|---|
+| GET | `/v1/breweries` | List Breweries |
+| GET | `/v1/breweries/{obdb-id}` | Get a Single Brewery |
+| GET | `/v1/breweries/random` | Get a Random Brewery |
+| GET | `/v1/breweries/search` | Search Breweries |
+| GET | `/v1/breweries/meta` | Get Metadata |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Docker
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+docker build -t open-brewery-db-gui .
+docker run -p 3000:3000 -e SERVICE_BASE_URL=https://api.openbrewerydb.org open-brewery-db-gui
+```
 
-## Deploy on Vercel
+## Contract
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The API surface is defined in [`src/contract/contract.json`](src/contract/contract.json) (OpenAPI 3.0.3).
+To update it, replace the file and restart the dev server — the GUI rebuilds automatically.

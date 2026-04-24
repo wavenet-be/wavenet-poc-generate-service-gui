@@ -1,0 +1,476 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Open Brewery DB",
+    "description": "A free dataset and API with public information on breweries, cideries, brewpubs, and bottleshops.",
+    "version": "1.0.0",
+    "contact": {
+      "url": "https://www.openbrewerydb.org"
+    },
+    "license": {
+      "name": "MIT",
+      "url": "https://opensource.org/licenses/MIT"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://api.openbrewerydb.org",
+      "description": "Open Brewery DB Production API"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Breweries",
+      "description": "Retrieve individual breweries and lists"
+    },
+    {
+      "name": "Search",
+      "description": "Full-text search over brewery data"
+    },
+    {
+      "name": "Metadata",
+      "description": "Aggregate counts and statistics"
+    }
+  ],
+  "paths": {
+    "/v1/breweries": {
+      "get": {
+        "operationId": "listBreweries",
+        "tags": ["Breweries"],
+        "summary": "List Breweries",
+        "description": "Returns a paginated list of breweries.",
+        "parameters": [
+          {
+            "name": "by_city",
+            "in": "query",
+            "required": false,
+            "description": "Filter by city. Use underscores or URL encoding for spaces.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_country",
+            "in": "query",
+            "required": false,
+            "description": "Filter by country.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_dist",
+            "in": "query",
+            "required": false,
+            "description": "Sort by distance from origin point. Format: latitude,longitude. Example: 38.8977,-77.0365",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of brewery IDs.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_name",
+            "in": "query",
+            "required": false,
+            "description": "Filter by brewery name.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_state",
+            "in": "query",
+            "required": false,
+            "description": "Filter by full state name (no abbreviations). Example: ohio",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_postal",
+            "in": "query",
+            "required": false,
+            "description": "Filter by postal code. Supports 5-digit or postal+4 format. Example: 44131 or 44131-2540",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_type",
+            "in": "query",
+            "required": false,
+            "description": "Filter by brewery type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "micro",
+                "nano",
+                "regional",
+                "brewpub",
+                "large",
+                "planning",
+                "bar",
+                "contract",
+                "proprietor",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number for pagination. Default: 1.",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Number of breweries per page. Default: 50. Maximum: 200.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200 }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "Sort by one or more fields. Format: field:asc or field:desc, comma-separated. Example: name:asc",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of breweries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Brewery" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/breweries/random": {
+      "get": {
+        "operationId": "getRandomBrewery",
+        "tags": ["Breweries"],
+        "summary": "Get a Random Brewery",
+        "description": "Returns one or more breweries at random. Returns a single object by default, or an array when size > 1.",
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "description": "Number of breweries to return. Default: 1. Maximum: 50.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 50 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One or more random breweries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/Brewery" },
+                    {
+                      "type": "array",
+                      "items": { "$ref": "#/components/schemas/Brewery" }
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/breweries/search": {
+      "get": {
+        "operationId": "searchBreweries",
+        "tags": ["Search"],
+        "summary": "Search Breweries",
+        "description": "Search for breweries by name. Performs partial, case-insensitive matching. Returns an empty array when no breweries match.",
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "description": "Search term to match against brewery names. Supports partial matches.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Number of results per page. Default: 50. Maximum: 200.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200 }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number for pagination. Default: 1.",
+            "schema": { "type": "integer", "minimum": 1 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of matching breweries",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Brewery" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/breweries/meta": {
+      "get": {
+        "operationId": "getBreweriesMeta",
+        "tags": ["Metadata"],
+        "summary": "Get Metadata",
+        "description": "Returns aggregate counts about breweries. Accepts the same filters as List Breweries.",
+        "parameters": [
+          {
+            "name": "by_city",
+            "in": "query",
+            "required": false,
+            "description": "Filter by city.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_country",
+            "in": "query",
+            "required": false,
+            "description": "Filter by country.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_dist",
+            "in": "query",
+            "required": false,
+            "description": "Filter by distance from origin (latitude,longitude).",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_ids",
+            "in": "query",
+            "required": false,
+            "description": "Comma-separated list of brewery IDs.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_name",
+            "in": "query",
+            "required": false,
+            "description": "Filter by brewery name.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_state",
+            "in": "query",
+            "required": false,
+            "description": "Filter by full state name.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_postal",
+            "in": "query",
+            "required": false,
+            "description": "Filter by postal code.",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "by_type",
+            "in": "query",
+            "required": false,
+            "description": "Filter by brewery type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "micro",
+                "nano",
+                "regional",
+                "brewpub",
+                "large",
+                "planning",
+                "bar",
+                "contract",
+                "proprietor",
+                "closed"
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number.",
+            "schema": { "type": "integer", "minimum": 1 }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "description": "Results per page.",
+            "schema": { "type": "integer", "minimum": 1, "maximum": 200 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metadata about the filtered breweries",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/BreweryMeta" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/breweries/{obdb-id}": {
+      "get": {
+        "operationId": "getSingleBrewery",
+        "tags": ["Breweries"],
+        "summary": "Get a Single Brewery",
+        "description": "Get a single brewery by its Open Brewery DB identifier.",
+        "parameters": [
+          {
+            "name": "obdb-id",
+            "in": "path",
+            "required": true,
+            "description": "The unique identifier for the brewery. Example: madtree-brewing-company-cincinnati",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A single brewery",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/Brewery" }
+              }
+            }
+          },
+          "404": {
+            "description": "Brewery not found"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Brewery": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "Brewery name"
+          },
+          "brewery_type": {
+            "type": "string",
+            "enum": [
+              "micro",
+              "nano",
+              "regional",
+              "brewpub",
+              "large",
+              "planning",
+              "bar",
+              "contract",
+              "proprietor",
+              "closed"
+            ],
+            "description": "Type of brewery"
+          },
+          "address_1": {
+            "type": "string",
+            "nullable": true,
+            "description": "Primary street address"
+          },
+          "address_2": {
+            "type": "string",
+            "nullable": true,
+            "description": "Secondary address line"
+          },
+          "address_3": {
+            "type": "string",
+            "nullable": true,
+            "description": "Third address line"
+          },
+          "city": {
+            "type": "string",
+            "description": "City name"
+          },
+          "state_province": {
+            "type": "string",
+            "description": "State or province"
+          },
+          "postal_code": {
+            "type": "string",
+            "description": "Postal or ZIP code"
+          },
+          "country": {
+            "type": "string",
+            "description": "Country name"
+          },
+          "longitude": {
+            "type": "number",
+            "nullable": true,
+            "description": "Longitude coordinate"
+          },
+          "latitude": {
+            "type": "number",
+            "nullable": true,
+            "description": "Latitude coordinate"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true,
+            "description": "Contact phone number"
+          },
+          "website_url": {
+            "type": "string",
+            "nullable": true,
+            "description": "Brewery website URL"
+          },
+          "state": {
+            "type": "string",
+            "description": "State abbreviation or name (deprecated)",
+            "deprecated": true
+          },
+          "street": {
+            "type": "string",
+            "nullable": true,
+            "description": "Street address (deprecated)",
+            "deprecated": true
+          }
+        }
+      },
+      "BreweryMeta": {
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "string",
+            "description": "Total number of breweries matching the filter"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Current page number"
+          },
+          "per_page": {
+            "type": "integer",
+            "description": "Results per page"
+          }
+        }
+      }
+    }
+  }
+}
